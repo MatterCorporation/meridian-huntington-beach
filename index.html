@@ -273,7 +273,7 @@ body:not(.ready) #brand,body:not(.ready) #tools,body:not(.ready) #dock,body:not(
   <div id="more" hidden>
     <label class="sl">Sea level rise<input id="slr" type="range" min="0" max="2" step="0.05" value="0"><output id="oSlr"></output></label>
     <label class="sl">Storm surge<input id="surge" type="range" min="0" max="1.5" step="0.05" value="0.3"><output id="oSurge"></output></label>
-    <label class="sl">Storm rain<input id="rain" type="range" min="0" max="1.5" step="0.05" value="0.9"><output id="oRain"></output></label>
+    <label class="sl">Storm rain<input id="rainS" type="range" min="0" max="1.5" step="0.05" value="0.9"><output id="oRain"></output></label>
   </div>
 </section>
 
@@ -488,7 +488,7 @@ const WAYS = [["Santa Ana River", [-117.957, 33.640], "#3E8DD6", () => river >= 
 $("#ways").innerHTML = WAYS.map((w, i) => `<button class="way" data-i="${i}" style="--c:${w[2]}"><b>${"ABCDEF"[i]}</b><span><em>${w[0]}</em><small></small></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join("");
 $("#ways").addEventListener("click", e => { const b = e.target.closest(".way"); if (!b || !mapOk) return; const w = WAYS[+b.dataset.i];
   map.flyTo({center:w[1], zoom:15.2, pitch:62, bearing:map.getBearing()+25, duration:calm ? 0 : 2600, essential:true}); document.body.classList.remove("pan"); });
-function member(m){ const q = MEM[m-1]; scn.rain = +q.amp.toFixed(2); scn.shift = q.shift; $("#rain").value = scn.rain; update(); }
+function member(m){ const q = MEM[m-1]; scn.rain = +q.amp.toFixed(2); scn.shift = q.shift; $("#rainS").value = scn.rain; update(); }
 let moeLeadPrev = -1;
 function drawSide(){
   const FX = t => 4 + t/48*312, FY = v => 60 - v/1.55*52, curve = (a, sh) => { let d = ""; for (let t=0;t<=48;t+=1) d += (t ? "L" : "M")+FX(t).toFixed(1)+" "+FY(a*g(t, 22.5+sh, 4.5)).toFixed(1); return d; };
@@ -530,7 +530,7 @@ requestAnimationFrame(loop);
 /* ---------- controls ---------- */
 $("#chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; const k = b.dataset.k; LAY[k][2] = !LAY[k][2]; b.setAttribute("aria-pressed", LAY[k][2]); applyLayers(); });
 $("#tog").onclick = () => { const m = $("#more"); m.hidden = !m.hidden; $("#tog").textContent = m.hidden ? "Scenario ▾" : "Scenario ▴"; $("#tog").setAttribute("aria-expanded", !m.hidden); };
-["slr","surge","rain"].forEach(k => $("#"+k).addEventListener("input", e => { scn[k] = +e.target.value; if (k === "rain") scn.shift = 0; update(); }));
+[["slr","slr"],["surge","surge"],["rain","rainS"]].forEach(([k, id]) => $("#"+id).addEventListener("input", e => { scn[k] = +e.target.value; if (k === "rain") scn.shift = 0; update(); }));
 $("#time").addEventListener("input", e => { scn.t = +e.target.value; update(); });
 $("#mem").addEventListener("input", e => member(+e.target.value));
 let playing = false, lastT = 0;
